@@ -1,0 +1,13 @@
+# ══════════════════════════════════════════
+# SEGAI — NTFY Notification Server
+# ══════════════════════════════════════════
+
+base-url: "http://localhost:8080"
+listen-http: ":80"
+cache-file: "/var/lib/ntfy/cache.db"
+cache-duration: "48h"
+behind-proxy: false
+
+# Tópicos para alertas de seguridad
+# Suscribirse con: ntfy subscribe http://localhost:8080/segai-alerts
+# O con la app NTFY en Android/iOS

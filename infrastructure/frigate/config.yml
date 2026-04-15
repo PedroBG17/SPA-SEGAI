@@ -1,0 +1,168 @@
+# ══════════════════════════════════════════
+# SEGAI — Frigate NVR Configuration
+# ══════════════════════════════════════════
+# Docs: https://docs.frigate.video/configuration/
+#
+# INSTRUCCIONES:
+# 1. Instala "IP Webcam" en tus celulares Android
+# 2. Reemplaza las IPs (192.168.1.XX) con las de tus celulares
+# 3. Ejecuta: docker compose up -d
+# ══════════════════════════════════════════
+
+mqtt:
+  enabled: true
+  host: mosquitto
+  port: 1883
+  topic_prefix: frigate
+
+detectors:
+  # CPU detector para el PoC (sin GPU necesaria)
+  cpu1:
+    type: cpu
+    num_threads: 4
+  # GPU NVIDIA (descomentar si tienes GPU):
+  # tensorrt:
+  #   type: tensorrt
+  #   device: 0
+
+model:
+  path: /cpu_model.tflite
+  input_tensor: nhwc
+  input_pixel_format: rgb
+  width: 320
+  height: 320
+
+objects:
+  track:
+    - person
+    - car
+    - dog
+    - cat
+    - backpack
+    - cell phone
+  filters:
+    person:
+      min_area: 3000
+      max_area: 500000
+      min_score: 0.5
+      threshold: 0.65
+
+record:
+  enabled: true
+  retain:
+    days: 30
+    mode: motion
+  events:
+    retain:
+      default: 90
+      mode: active_objects
+
+snapshots:
+  enabled: true
+  clean_copy: true
+  timestamp: true
+  bounding_box: true
+  crop: true
+  retain:
+    default: 90
+
+detect:
+  enabled: true
+  width: 1280
+  height: 720
+  fps: 5
+  max_disappeared: 25
+
+# ══════════════════════════════════════════════════════
+# CÁMARAS — Celulares con IP Webcam + Cámaras IP RTSP
+# ══════════════════════════════════════════════════════
+#
+# IP Webcam (Android) proporciona:
+#   MJPEG: http://IP:8080/video
+#   RTSP:  rtsp://IP:8080/h264_ulaw.sdp
+#   Snapshot: http://IP:8080/shot.jpg
+#
+# Frigate necesita RTSP, usa el stream RTSP de IP Webcam.
+# ══════════════════════════════════════════════════════
+
+cameras:
+
+  # ═══ CELULAR 1 — Sala Principal ═══
+  celular_sala:
+    enabled: true
+    ffmpeg:
+      inputs:
+        # ⬇️ CAMBIA esta IP por la de tu primer celular
+        - path: rtsp://192.168.1.38:8080/h264_ulaw.sdp
+          roles: ["detect", "record"]
+      output_args:
+        record: preset-record-generic-audio-copy
+    detect:
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 5
+    objects:
+      track: ["person", "dog", "cat", "backpack", "cell phone"]
+    zones:
+      zona_principal:
+        coordinates: 0,0,1280,0,1280,720,0,720
+    motion:
+      threshold: 25
+      contour_area: 100
+    snapshots:
+      enabled: true
+
+  # ═══ CELULAR 2 — Entrada/Puerta ═══
+  celular_entrada:
+    enabled: true
+    ffmpeg:
+      inputs:
+        # ⬇️ CAMBIA esta IP por la de tu segundo celular
+        - path: rtsp://192.168.1.89:8080/h264_ulaw.sdp
+          roles: ["detect", "record"]
+      output_args:
+        record: preset-record-generic-audio-copy
+    detect:
+      enabled: true
+      width: 1280
+      height: 720
+      fps: 5
+    objects:
+      track: ["person", "car", "dog", "cat"]
+    zones:
+      zona_entrada:
+        coordinates: 0,0,1280,0,1280,720,0,720
+    motion:
+      threshold: 20
+      contour_area: 80
+    snapshots:
+      enabled: true
+
+  # ═══ CÁMARA IP RTSP (descomentar cuando tengas) ═══
+  # camera_ip_01:
+  #   enabled: true
+  #   ffmpeg:
+  #     inputs:
+  #       - path: rtsp://admin:password@192.168.1.50:554/stream1
+  #         roles: ["detect", "record"]
+  #   detect:
+  #     enabled: true
+  #     width: 1920
+  #     height: 1080
+  #     fps: 5
+  #   objects:
+  #     track: ["person", "car"]
+
+go2rtc:
+  streams:
+    # Restreams para acceso via RTSP/WebRTC
+    celular_sala:
+      - rtsp://192.168.1.38:8080/h264_ulaw.sdp
+    celular_entrada:
+      - rtsp://192.168.1.89:8080/h264_ulaw.sdp
+
+ui:
+  live_mode: mse
+  timezone: America/Lima
+  use_experimental: false

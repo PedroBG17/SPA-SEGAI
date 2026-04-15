@@ -1,0 +1,205 @@
+# ══════════════════════════════════════════════════════════════
+# SEGAI — Sistema de Videovigilancia IA | Docker Compose Stack
+# ══════════════════════════════════════════════════════════════
+# Servicios: Frigate NVR, Mosquitto MQTT, CompreFace, Grafana,
+#            Prometheus, NTFY, Wazuh Manager
+# Uso: docker compose up -d
+# ══════════════════════════════════════════════════════════════
+
+services:
+  # ─── Frigate NVR (Grabación + Detección IA) ───
+  frigate:
+    container_name: segai-frigate
+    image: ghcr.io/blakeblackshear/frigate:stable
+    restart: unless-stopped
+    privileged: true
+    shm_size: "256mb"
+    ports:
+      - "5000:5000"   # Web UI
+      - "8554:8554"   # RTSP restream
+      - "8555:8555"   # WebRTC
+    volumes:
+      - ./frigate/config.yml:/config/config.yml:ro
+      - ./frigate/storage:/media/frigate
+      - /etc/localtime:/etc/localtime:ro
+    environment:
+      - FRIGATE_RTSP_PASSWORD=${RTSP_PASSWORD:-segai2026}
+    depends_on:
+      - mosquitto
+    networks:
+      - segai-net
+    deploy:
+      resources:
+        limits:
+          memory: 4G
+
+  # ─── Mosquitto MQTT (Mensajería de Eventos) ───
+  mosquitto:
+    container_name: segai-mosquitto
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    ports:
+      - "1883:1883"
+      - "9001:9001"
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./mosquitto/data:/mosquitto/data
+      - ./mosquitto/log:/mosquitto/log
+    networks:
+      - segai-net
+
+  # ─── CompreFace (Reconocimiento Facial) ───
+  compreface-postgres:
+    container_name: segai-compreface-db
+    image: postgres:15-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${CF_DB_USER:-compreface}
+      POSTGRES_PASSWORD: ${CF_DB_PASSWORD:-compreface_segai_2026}
+      POSTGRES_DB: compreface
+    volumes:
+      - compreface-db:/var/lib/postgresql/data
+    networks:
+      - segai-net
+
+  compreface-core:
+    container_name: segai-compreface-core
+    image: exadel/compreface-core:latest
+    restart: unless-stopped
+    environment:
+      ML_PORT: 3000
+    networks:
+      - segai-net
+
+  compreface-api:
+    container_name: segai-compreface-api
+    image: exadel/compreface-api:latest
+    restart: unless-stopped
+    depends_on:
+      - compreface-postgres
+      - compreface-core
+    environment:
+      POSTGRES_URL: jdbc:postgresql://compreface-postgres:5432/compreface
+      POSTGRES_USER: ${CF_DB_USER:-compreface}
+      POSTGRES_PASSWORD: ${CF_DB_PASSWORD:-compreface_segai_2026}
+      SPRING_PROFILES_ACTIVE: dev
+      API_JAVA_OPTS: -Xms256m -Xmx512m
+    networks:
+      - segai-net
+
+  compreface-admin:
+    container_name: segai-compreface-admin
+    image: exadel/compreface-admin:latest
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    depends_on:
+      - compreface-api
+    environment:
+      POSTGRES_URL: jdbc:postgresql://compreface-postgres:5432/compreface
+      POSTGRES_USER: ${CF_DB_USER:-compreface}
+      POSTGRES_PASSWORD: ${CF_DB_PASSWORD:-compreface_segai_2026}
+      ADMIN_JAVA_OPTS: -Xms256m -Xmx512m
+    networks:
+      - segai-net
+
+  # ─── Prometheus (Métricas) ───
+  prometheus:
+    container_name: segai-prometheus
+    image: prom/prometheus:latest
+    restart: unless-stopped
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+    command:
+      - '--config.file=/etc/prometheus/prometheus.yml'
+      - '--storage.tsdb.retention.time=30d'
+    networks:
+      - segai-net
+
+  # ─── Grafana (Dashboards) ───
+  grafana:
+    container_name: segai-grafana
+    image: grafana/grafana:latest
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana/provisioning:/etc/grafana/provisioning:ro
+    environment:
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_USER:-admin}
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD:-segai_admin_2026}
+      GF_INSTALL_PLUGINS: grafana-clock-panel,grafana-piechart-panel
+    depends_on:
+      - prometheus
+    networks:
+      - segai-net
+
+  # ─── Node Exporter (Métricas del Host) ───
+  node-exporter:
+    container_name: segai-node-exporter
+    image: prom/node-exporter:latest
+    restart: unless-stopped
+    ports:
+      - "9100:9100"
+    volumes:
+      - /proc:/host/proc:ro
+      - /sys:/host/sys:ro
+      - /:/rootfs:ro
+    command:
+      - '--path.procfs=/host/proc'
+      - '--path.sysfs=/host/sys'
+      - '--path.rootfs=/rootfs'
+    networks:
+      - segai-net
+
+  # ─── NTFY (Notificaciones Push) ───
+  ntfy:
+    container_name: segai-ntfy
+    image: binwiederhier/ntfy:latest
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    volumes:
+      - ntfy-data:/var/lib/ntfy
+      - ./ntfy/server.yml:/etc/ntfy/server.yml:ro
+    command: serve
+    networks:
+      - segai-net
+
+  # ─── Wazuh Manager (SIEM) ───
+  wazuh-manager:
+    container_name: segai-wazuh
+    image: wazuh/wazuh-manager:4.9.0
+    restart: unless-stopped
+    ports:
+      - "1514:1514"     # Agent registration
+      - "1515:1515"     # Agent communication
+      - "55000:55000"   # API
+    volumes:
+      - wazuh-data:/var/ossec/data
+      - wazuh-etc:/var/ossec/etc
+    environment:
+      WAZUH_MANAGER_PASS: ${WAZUH_PASSWORD:-Segai_Wazuh_2026!}
+    networks:
+      - segai-net
+
+# ─── Networks ───
+networks:
+  segai-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.28.0.0/16
+
+# ─── Volumes ───
+volumes:
+  compreface-db:
+  prometheus-data:
+  grafana-data:
+  ntfy-data:
+  wazuh-data:
+  wazuh-etc:

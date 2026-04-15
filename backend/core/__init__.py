@@ -1,0 +1,1 @@
+""" SEGAI — Core package """

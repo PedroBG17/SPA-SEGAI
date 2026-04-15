@@ -1,0 +1,56 @@
+# ══════════════════════════════════════════
+# SEGAI Backend — Python Dependencies
+# ══════════════════════════════════════════
+# Install: pip install -r requirements.txt
+# ══════════════════════════════════════════
+
+# ─── Web Framework ───
+fastapi>=0.115.0
+uvicorn[standard]>=0.34.0
+websockets>=13.0
+python-multipart>=0.0.18
+
+# ─── Computer Vision ───
+opencv-python-headless>=4.10.0
+numpy>=1.26.0
+Pillow>=11.0.0
+scipy>=1.14.0
+
+# ─── AI / ML Models ───
+ultralytics>=8.3.0        # YOLOv8
+# dlib>=19.24.0            # Facial landmarks (requires C++ build tools)
+# insightface>=0.7.3       # ArcFace recognition
+# onnxruntime>=1.19.0      # ONNX model inference
+
+# ─── Database ───
+sqlalchemy>=2.0.0
+aiosqlite>=0.20.0
+
+# ─── Authentication ───
+PyJWT>=2.8.0
+bcrypt>=4.0.0
+
+# ─── Video Recording (robust H264) ───
+imageio>=2.30.0
+imageio-ffmpeg>=0.5.0
+
+# ─── Google Drive Upload ───
+google-api-python-client>=2.100.0
+google-auth>=2.20.0
+
+# ─── System Info ───
+psutil>=5.9.0
+
+# ─── Configuration ───
+pydantic>=2.10.0
+pydantic-settings>=2.7.0
+
+# ─── Logging & CLI ───
+loguru>=0.7.0
+rich>=13.9.0
+
+# ─── MQTT (Frigate Events) ───
+paho-mqtt>=2.1.0
+
+# ─── HTTP Client (Frigate API) ───
+requests>=2.32.0

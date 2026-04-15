@@ -1,0 +1,58 @@
+{
+  "version": "2.0.0",
+  "last_modified": 1775358287.5062766,
+  "server": {
+    "host": "0.0.0.0",
+    "port": 8900
+  },
+  "ai": {
+    "yolo_model": "yolov8s.pt",
+    "yolo_confidence": 0.35,
+    "yolo_iou_threshold": 0.45,
+    "yolo_device": "cpu",
+    "yolo_track_enabled": true,
+    "yolo_multi_class": true,
+    "yolo_classes": [
+      0,
+      2,
+      5,
+      7,
+      15,
+      16
+    ],
+    "yolo_min_box_area": 2000,
+    "detection_interval": 5,
+    "face_recognition_engine": "arcface",
+    "face_match_threshold": 0.45,
+    "dlib_detector": "hog"
+  },
+  "behavior": {
+    "intrusion_zone_alert": true,
+    "loitering_enabled": true,
+    "loitering_threshold_seconds": 30,
+    "crowd_detection_enabled": true,
+    "crowd_threshold": 5
+  },
+  "alerts": {
+    "cooldown_seconds": 30,
+    "snapshot_quality": 85,
+    "unknown_face_alert": true
+  },
+  "recording": {
+    "enabled": true,
+    "segment_minutes": 15,
+    "retention_days": 30,
+    "codec": "XVID"
+  },
+  "storage": {
+    "base_path": "",
+    "snapshot_quality": 90
+  },
+  "cameras": [],
+  "intrusion_zones": {},
+  "mobile": {
+    "enabled": true,
+    "stream_quality": 65,
+    "stream_fps": 15
+  }
+}

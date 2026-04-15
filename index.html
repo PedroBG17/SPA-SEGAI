@@ -1,0 +1,758 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="SEGAI - Centro de Mando de Videovigilancia Inteligente con IA. Monitoreo en tiempo real, detección de intrusos, reconocimiento facial y analítica avanzada." />
+    <meta name="keywords" content="videovigilancia, IA, seguridad, CCTV, reconocimiento facial, detección intrusos" />
+    <title>SEGAI | Centro de Mando — Videovigilancia IA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  </head>
+  <body>
+    <!-- ═══════════ LOGIN SCREEN ═══════════ -->
+    <div id="login-screen" class="login-screen">
+      <div class="login-bg-anim"></div>
+      <div class="login-card">
+        <div class="login-logo">
+          <svg width="48" height="48" viewBox="0 0 32 32" fill="none">
+            <rect width="32" height="32" rx="8" fill="url(#login-grad)"/>
+            <path d="M8 12L16 8L24 12V20L16 24L8 20V12Z" stroke="white" stroke-width="1.5" fill="none"/>
+            <circle cx="16" cy="16" r="3" fill="white" opacity="0.9"/>
+            <defs><linearGradient id="login-grad" x1="0" y1="0" x2="32" y2="32"><stop stop-color="#00d4ff"/><stop offset="1" stop-color="#7b2ff7"/></linearGradient></defs>
+          </svg>
+          <h1>SEGAI</h1>
+          <p>Centro de Mando — Videovigilancia IA</p>
+        </div>
+        <form id="login-form" onsubmit="handleLogin(event)">
+          <div class="login-field">
+            <label for="login-user">Usuario</label>
+            <input type="text" id="login-user" placeholder="admin" autocomplete="username" required />
+          </div>
+          <div class="login-field">
+            <label for="login-pass">Contraseña</label>
+            <input type="password" id="login-pass" placeholder="••••••••" autocomplete="current-password" required />
+          </div>
+          <div id="login-error" class="login-error" style="display:none;"></div>
+          <button type="submit" class="login-btn" id="login-btn">Iniciar Sesión</button>
+        </form>
+        <div class="login-footer">
+          <span>Credenciales por defecto: admin / admin123</span>
+        </div>
+      </div>
+    </div>
+
+    <div id="app" style="display:none;">
+      <!-- ═══════════ SIDEBAR ═══════════ -->
+      <aside id="sidebar" class="sidebar">
+        <div class="sidebar-header">
+          <div class="logo-container">
+            <div class="logo-icon">
+              <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+                <rect width="32" height="32" rx="8" fill="url(#logo-grad)"/>
+                <path d="M8 12L16 8L24 12V20L16 24L8 20V12Z" stroke="white" stroke-width="1.5" fill="none"/>
+                <circle cx="16" cy="16" r="3" fill="white" opacity="0.9"/>
+                <path d="M16 13V10M16 19V22M13 16H10M19 16H22" stroke="white" stroke-width="1" opacity="0.5"/>
+                <defs>
+                  <linearGradient id="logo-grad" x1="0" y1="0" x2="32" y2="32">
+                    <stop offset="0%" stop-color="#00d4ff"/>
+                    <stop offset="100%" stop-color="#3b82f6"/>
+                  </linearGradient>
+                </defs>
+              </svg>
+            </div>
+            <div class="logo-text">
+              <span class="logo-name">SEGAI</span>
+              <span class="logo-sub">Command Center</span>
+            </div>
+          </div>
+        </div>
+
+        <nav class="sidebar-nav">
+          <a href="#" class="nav-item active" data-page="dashboard" id="nav-dashboard">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a href="#" class="nav-item" data-page="live" id="nav-live">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+            <span>Live View</span>
+          </a>
+          <a href="#" class="nav-item" data-page="alerts" id="nav-alerts">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span>Alertas</span>
+            <span class="nav-badge" id="nav-alert-badge">5</span>
+          </a>
+          <a href="#" class="nav-item" data-page="analytics" id="nav-analytics">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4h-4z"/></svg>
+            <span>Analítica</span>
+          </a>
+          <a href="#" class="nav-item" data-page="map" id="nav-map">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+            <span>Mapa</span>
+          </a>
+
+          <div class="nav-divider"></div>
+          <span class="nav-section-label">SISTEMA</span>
+
+          <a href="#" class="nav-item" data-page="ai" id="nav-ai">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93"/><path d="M12 2a4 4 0 0 0-4 4c0 1.95 1.4 3.58 3.25 3.93"/><path d="M12 18v4"/><path d="M8 22h8"/><circle cx="12" cy="14" r="4"/></svg>
+            <span>Motor IA</span>
+          </a>
+          <a href="#" class="nav-item" data-page="infrastructure" id="nav-infrastructure">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+            <span>Infraestructura</span>
+          </a>
+          <a href="#" class="nav-item" data-page="settings" id="nav-settings">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Configuración</span>
+          </a>
+        </nav>
+
+        <div class="sidebar-footer">
+          <div class="system-status-mini">
+            <div class="status-dot-pulse online"></div>
+            <div class="status-info">
+              <span class="status-label">Sistema Operativo</span>
+              <span class="status-uptime" id="uptime">Uptime: 00:00:00</span>
+            </div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- ═══════════ MAIN CONTENT ═══════════ -->
+      <main class="main-content">
+        <!-- Top Bar -->
+        <header class="topbar" id="topbar">
+          <div class="topbar-left">
+            <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle sidebar">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+            <div class="search-container">
+              <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+              <input type="text" class="search-input" id="search-input" placeholder="Buscar eventos, cámaras, alertas..." />
+              <kbd class="search-shortcut">Ctrl+K</kbd>
+            </div>
+          </div>
+          <div class="topbar-right">
+            <div class="topbar-datetime" id="datetime-display">
+              <span class="datetime-date"></span>
+              <span class="datetime-time"></span>
+            </div>
+            <div class="topbar-divider"></div>
+            <button class="topbar-btn" id="btn-recording" title="Grabación activa">
+              <span class="recording-dot"></span>
+              <span>REC</span>
+            </button>
+            <button class="topbar-btn notification-btn" id="btn-notifications" title="Notificaciones">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+              <span class="notification-badge" id="notification-badge">3</span>
+            </button>
+            <div class="topbar-divider"></div>
+            <div class="user-avatar" id="user-avatar">
+              <span>SA</span>
+            </div>
+          </div>
+        </header>
+
+        <!-- ═══════════ PAGE: DASHBOARD ═══════════ -->
+        <div id="page-dashboard" class="page active">
+          <!-- Stats Cards Row -->
+          <div class="stats-row">
+            <div class="stat-card" id="stat-card-cameras">
+              <div class="stat-icon-wrapper blue">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-cameras-online">8</span>
+                <span class="stat-label">Cámaras Online</span>
+              </div>
+              <div class="stat-trend up">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+                <span>100%</span>
+              </div>
+            </div>
+            <div class="stat-card" id="stat-card-detections">
+              <div class="stat-icon-wrapper purple">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2a4 4 0 0 1 4 4c0 1.95-1.4 3.58-3.25 3.93"/><path d="M12 2a4 4 0 0 0-4 4c0 1.95 1.4 3.58 3.25 3.93"/><circle cx="12" cy="14" r="4"/></svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-detections-count">247</span>
+                <span class="stat-label">Detecciones Hoy</span>
+              </div>
+              <div class="stat-trend up">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/></svg>
+                <span>+12%</span>
+              </div>
+            </div>
+            <div class="stat-card" id="stat-card-alerts">
+              <div class="stat-icon-wrapper amber">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-alerts-count">5</span>
+                <span class="stat-label">Alertas Activas</span>
+              </div>
+              <div class="stat-trend neutral">
+                <span>Monitoreo</span>
+              </div>
+            </div>
+            <div class="stat-card" id="stat-card-storage">
+              <div class="stat-icon-wrapper green">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+              </div>
+              <div class="stat-content">
+                <span class="stat-value" id="stat-storage-used">342 GB</span>
+                <span class="stat-label">Almacenamiento</span>
+              </div>
+              <div class="stat-trend neutral">
+                <span>de 2 TB</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Main Dashboard Grid -->
+          <div class="dashboard-grid">
+            <!-- Camera Feeds -->
+            <section class="card camera-feeds-card" id="camera-feeds-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">
+                    <span class="live-indicator"></span>
+                    Feeds en Vivo
+                  </h2>
+                  <span class="card-subtitle">8 cámaras activas</span>
+                </div>
+                <div class="card-actions">
+                  <button class="grid-btn active" data-grid="2" id="grid-2x2">2×2</button>
+                  <button class="grid-btn" data-grid="3" id="grid-3x2">3×2</button>
+                  <button class="card-action-btn" id="btn-fullscreen-feeds" title="Pantalla completa">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+                  </button>
+                </div>
+              </div>
+              <div class="camera-grid grid-2" id="camera-grid">
+                <!-- JS populates -->
+              </div>
+            </section>
+
+            <!-- Alerts Panel -->
+            <section class="card alerts-card" id="alerts-card">
+              <div class="card-header">
+                <div class="card-title-group">
+                  <h2 class="card-title">Alertas en Tiempo Real</h2>
+                  <span class="card-subtitle" id="alerts-subtitle">Últimas 24 horas</span>
+                </div>
+                <div class="alert-filters">
+                  <button class="filter-btn active" data-filter="all" id="filter-all">Todas</button>
+                  <button class="filter-btn" data-filter="critical" id="filter-critical">Críticas</button>
+                  <button class="filter-btn" data-filter="warning" id="filter-warning">Alertas</button>
+                </div>
+              </div>
+              <div class="alerts-feed" id="alerts-feed">
+                <!-- JS populates -->
+              </div>
+            </section>
+
+            <!-- Detections Chart -->
+            <section class="card chart-card" id="detections-chart-card">
+              <div class="card-header">
+                <h2 class="card-title">Detecciones (24h)</h2>
+                <div class="card-actions">
+                  <select class="chart-select" id="chart-period">
+                    <option value="24h">Últimas 24h</option>
+                    <option value="7d">Última semana</option>
+                    <option value="30d">Último mes</option>
+                  </select>
+                </div>
+              </div>
+              <div class="chart-container">
+                <canvas id="detections-chart"></canvas>
+              </div>
+            </section>
+
+            <!-- Detection Types -->
+            <section class="card chart-card doughnut-card" id="types-chart-card">
+              <div class="card-header">
+                <h2 class="card-title">Tipos de Detección</h2>
+              </div>
+              <div class="chart-container doughnut-container">
+                <canvas id="types-chart"></canvas>
+              </div>
+              <div class="chart-legend" id="types-legend">
+                <!-- JS populates -->
+              </div>
+            </section>
+
+            <!-- System Status -->
+            <section class="card system-card" id="system-status-card">
+              <div class="card-header">
+                <h2 class="card-title">Estado del Sistema</h2>
+                <span class="system-health-badge" id="system-health-badge">Saludable</span>
+              </div>
+              <div class="gauges-grid" id="gauges-grid">
+                <!-- JS populates -->
+              </div>
+            </section>
+
+            <!-- Activity Heatmap -->
+            <section class="card chart-card heatmap-card" id="heatmap-card">
+              <div class="card-header">
+                <h2 class="card-title">Actividad por Hora</h2>
+              </div>
+              <div class="chart-container">
+                <canvas id="heatmap-chart"></canvas>
+              </div>
+            </section>
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: LIVE VIEW ═══════════ -->
+        <div id="page-live" class="page">
+          <div class="page-header">
+            <h1 class="page-title">Vista en Vivo</h1>
+            <div class="page-actions">
+              <button class="grid-btn active" data-livegrid="2" id="live-grid-2">2×2</button>
+              <button class="grid-btn" data-livegrid="3" id="live-grid-3">3×3</button>
+              <button class="grid-btn" data-livegrid="4" id="live-grid-4">4×4</button>
+            </div>
+          </div>
+          <div class="live-full-grid grid-2" id="live-full-grid">
+            <!-- JS populates -->
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: ALERTS ═══════════ -->
+        <div id="page-alerts" class="page">
+          <div class="page-header">
+            <h1 class="page-title">Centro de Alertas</h1>
+            <div class="page-actions">
+              <input type="text" class="alerts-search" placeholder="Buscar alertas..." id="alerts-search" />
+              <button class="btn-primary" id="btn-export-alerts">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Exportar
+              </button>
+            </div>
+          </div>
+          <div class="alerts-table-container">
+            <table class="alerts-table" id="alerts-table">
+              <thead>
+                <tr>
+                  <th>Prioridad</th>
+                  <th>Evento</th>
+                  <th>Cámara</th>
+                  <th>Ubicación</th>
+                  <th>Hora</th>
+                  <th>Estado</th>
+                  <th>Acción</th>
+                </tr>
+              </thead>
+              <tbody id="alerts-table-body">
+                <!-- JS populates -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: ANALYTICS ═══════════ -->
+        <div id="page-analytics" class="page">
+          <div class="page-header">
+            <h1 class="page-title">Panel de Analítica</h1>
+            <div class="page-actions">
+              <select class="chart-select" id="analytics-range">
+                <option value="today">Hoy</option>
+                <option value="week">Esta semana</option>
+                <option value="month">Este mes</option>
+              </select>
+            </div>
+          </div>
+          <div class="analytics-grid">
+            <div class="card chart-card analytics-wide">
+              <div class="card-header"><h2 class="card-title">Tendencia de Detecciones</h2></div>
+              <div class="chart-container"><canvas id="analytics-trend-chart"></canvas></div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header"><h2 class="card-title">Detecciones por Cámara</h2></div>
+              <div class="chart-container"><canvas id="analytics-camera-chart"></canvas></div>
+            </div>
+            <div class="card chart-card">
+              <div class="card-header"><h2 class="card-title">Distribución por Zona</h2></div>
+              <div class="chart-container"><canvas id="analytics-zone-chart"></canvas></div>
+            </div>
+            <div class="card chart-card analytics-wide">
+              <div class="card-header"><h2 class="card-title">Clasificación de Eventos IA</h2></div>
+              <div class="chart-container"><canvas id="analytics-ai-chart"></canvas></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: MAP ═══════════ -->
+        <div id="page-map" class="page">
+          <div class="page-header">
+            <h1 class="page-title">Mapa de Instalación</h1>
+          </div>
+          <div class="map-container" id="map-container">
+            <div class="floor-plan" id="floor-plan">
+              <svg id="floor-plan-svg" viewBox="0 0 800 500" class="floor-svg">
+                <!-- Building outline -->
+                <rect x="50" y="50" width="700" height="400" rx="8" fill="none" stroke="var(--border-subtle)" stroke-width="2"/>
+                <!-- Rooms -->
+                <rect x="50" y="50" width="250" height="200" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="1" opacity="0.5"/>
+                <text x="175" y="150" fill="var(--text-muted)" font-size="14" text-anchor="middle" font-family="Inter">Lobby Principal</text>
+                <rect x="300" y="50" width="200" height="200" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="1" opacity="0.5"/>
+                <text x="400" y="150" fill="var(--text-muted)" font-size="14" text-anchor="middle" font-family="Inter">Oficinas</text>
+                <rect x="500" y="50" width="250" height="200" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="1" opacity="0.5"/>
+                <text x="625" y="150" fill="var(--text-muted)" font-size="14" text-anchor="middle" font-family="Inter">Sala de Servidores</text>
+                <rect x="50" y="250" width="350" height="200" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="1" opacity="0.3"/>
+                <text x="225" y="350" fill="var(--text-muted)" font-size="14" text-anchor="middle" font-family="Inter">Estacionamiento</text>
+                <rect x="400" y="250" width="350" height="200" fill="var(--bg-tertiary)" stroke="var(--border-subtle)" stroke-width="1" opacity="0.4"/>
+                <text x="575" y="350" fill="var(--text-muted)" font-size="14" text-anchor="middle" font-family="Inter">Perímetro Exterior</text>
+              </svg>
+              <!-- Camera markers (JS positions them) -->
+              <div class="camera-markers" id="camera-markers"></div>
+            </div>
+            <div class="map-sidebar" id="map-sidebar">
+              <h3>Cámaras</h3>
+              <div class="map-camera-list" id="map-camera-list">
+                <!-- JS populates -->
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: AI ENGINE ═══════════ -->
+        <div id="page-ai" class="page">
+          <div class="page-header">
+            <h1 class="page-title">Motor de Inteligencia Artificial</h1>
+          </div>
+          <div class="ai-grid">
+            <div class="card ai-model-card">
+              <div class="ai-model-header">
+                <div class="ai-model-icon active">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/></svg>
+                </div>
+                <div>
+                  <h3>Detección de Objetos</h3>
+                  <span class="ai-model-version">YOLOv8n · OpenVINO</span>
+                </div>
+                <span class="ai-status-badge active">Activo</span>
+              </div>
+              <div class="ai-model-stats">
+                <div class="ai-stat"><span class="ai-stat-value" id="ai-fps">24.7</span><span class="ai-stat-label">FPS</span></div>
+                <div class="ai-stat"><span class="ai-stat-value" id="ai-latency">41ms</span><span class="ai-stat-label">Latencia</span></div>
+                <div class="ai-stat"><span class="ai-stat-value" id="ai-accuracy">94.2%</span><span class="ai-stat-label">Precisión</span></div>
+              </div>
+              <div class="ai-classes">
+                <span class="ai-class person">👤 Persona</span>
+                <span class="ai-class vehicle">🚗 Vehículo</span>
+                <span class="ai-class animal">🐕 Animal</span>
+                <span class="ai-class package">📦 Paquete</span>
+              </div>
+            </div>
+            <div class="card ai-model-card">
+              <div class="ai-model-header">
+                <div class="ai-model-icon active">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                </div>
+                <div>
+                  <h3>Reconocimiento Facial</h3>
+                  <span class="ai-model-version">CompreFace · REST API</span>
+                </div>
+                <span class="ai-status-badge active">Activo</span>
+              </div>
+              <div class="ai-model-stats">
+                <div class="ai-stat"><span class="ai-stat-value" id="ai-faces-db">156</span><span class="ai-stat-label">Rostros DB</span></div>
+                <div class="ai-stat"><span class="ai-stat-value" id="ai-faces-today">23</span><span class="ai-stat-label">Hoy</span></div>
+                <div class="ai-stat"><span class="ai-stat-value" id="ai-faces-acc">97.8%</span><span class="ai-stat-label">Precisión</span></div>
+              </div>
+            </div>
+            <div class="card ai-model-card">
+              <div class="ai-model-header">
+                <div class="ai-model-icon warning">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </div>
+                <div>
+                  <h3>Lectura de Placas (LPR)</h3>
+                  <span class="ai-model-version">OpenALPR · Edge</span>
+                </div>
+                <span class="ai-status-badge warning">Standby</span>
+              </div>
+              <div class="ai-model-stats">
+                <div class="ai-stat"><span class="ai-stat-value">89</span><span class="ai-stat-label">Placas Hoy</span></div>
+                <div class="ai-stat"><span class="ai-stat-value">12ms</span><span class="ai-stat-label">Latencia</span></div>
+                <div class="ai-stat"><span class="ai-stat-value">96.1%</span><span class="ai-stat-label">Precisión</span></div>
+              </div>
+            </div>
+            <div class="card ai-model-card">
+              <div class="ai-model-header">
+                <div class="ai-model-icon active">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
+                </div>
+                <div>
+                  <h3>Análisis de Comportamiento</h3>
+                  <span class="ai-model-version">Custom LSTM · PyTorch</span>
+                </div>
+                <span class="ai-status-badge active">Activo</span>
+              </div>
+              <div class="ai-model-stats">
+                <div class="ai-stat"><span class="ai-stat-value">3</span><span class="ai-stat-label">Anomalías</span></div>
+                <div class="ai-stat"><span class="ai-stat-value">Merodeo</span><span class="ai-stat-label">Último</span></div>
+                <div class="ai-stat"><span class="ai-stat-value">91.5%</span><span class="ai-stat-label">Precisión</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: INFRASTRUCTURE ═══════════ -->
+        <div id="page-infrastructure" class="page">
+          <div class="page-header">
+            <h1 class="page-title">Infraestructura & Frigate NVR</h1>
+            <div class="page-actions">
+              <span class="frigate-connection-status" id="frigate-conn-status">
+                <span class="status-dot offline" id="frigate-dot"></span>
+                <span id="frigate-conn-text">Verificando Frigate...</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- Frigate NVR Panel -->
+          <div class="card" style="margin-bottom:16px;padding:20px" id="frigate-panel">
+            <div class="svc-header" style="margin-bottom:16px">
+              <div class="svc-status-dot" id="frigate-status-dot"></div>
+              <h3>🎥 Frigate NVR</h3>
+              <span class="svc-port" id="frigate-url-display">:5000</span>
+              <span class="ai-status-badge" id="frigate-version-badge" style="margin-left:auto">—</span>
+            </div>
+            <div class="svc-stats" style="margin-bottom:16px">
+              <span>Cámaras: <strong id="frigate-cam-count">0</strong></span>
+              <span>Online: <strong id="frigate-cam-online">0</strong></span>
+              <span>Detector: <strong id="frigate-detector-speed">—</strong></span>
+              <span>Uptime: <strong id="frigate-uptime">—</strong></span>
+            </div>
+
+            <!-- Frigate Cameras Grid -->
+            <h4 style="font-size:0.9rem;color:var(--text-secondary);margin-bottom:12px">Cámaras IP Registradas en Frigate</h4>
+            <div class="infra-grid" id="frigate-cameras-grid">
+              <div class="card infra-service-card" style="text-align:center;padding:30px">
+                <span style="color:var(--text-muted);font-size:0.82rem">Conectando con Frigate NVR...</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Docker Services -->
+          <h3 style="margin-bottom:12px;font-size:1rem;color:var(--text-secondary)">Servicios Docker</h3>
+          <div class="infra-grid">
+            <div class="card infra-service-card" id="svc-frigate">
+              <div class="svc-header">
+                <div class="svc-status-dot online"></div>
+                <h3>Frigate NVR</h3>
+                <span class="svc-port">:5000</span>
+              </div>
+              <div class="svc-stats">
+                <span>CPU: <strong id="svc-frigate-cpu">—</strong></span>
+                <span>RAM: <strong id="svc-frigate-ram">—</strong></span>
+                <span>Uptime: <strong>—</strong></span>
+              </div>
+              <div class="svc-bar"><div class="svc-bar-fill" style="width: 12%"></div></div>
+            </div>
+            <div class="card infra-service-card" id="svc-mosquitto">
+              <div class="svc-header">
+                <div class="svc-status-dot online"></div>
+                <h3>Mosquitto MQTT</h3>
+                <span class="svc-port">:1883</span>
+              </div>
+              <div class="svc-stats">
+                <span>CPU: <strong>1%</strong></span>
+                <span>RAM: <strong>24 MB</strong></span>
+                <span>Msgs/s: <strong id="svc-mqtt-msgs">47</strong></span>
+              </div>
+              <div class="svc-bar"><div class="svc-bar-fill" style="width: 1%"></div></div>
+            </div>
+            <div class="card infra-service-card" id="svc-segai-backend">
+              <div class="svc-header">
+                <div class="svc-status-dot online"></div>
+                <h3>SEGAI Backend IA</h3>
+                <span class="svc-port">:8900</span>
+              </div>
+              <div class="svc-stats">
+                <span>YOLO: <strong>YOLOv8n</strong></span>
+                <span>ArcFace: <strong>buffalo_l</strong></span>
+                <span>Dlib: <strong>HOG</strong></span>
+              </div>
+              <div class="svc-bar"><div class="svc-bar-fill" style="width: 25%"></div></div>
+            </div>
+            <div class="card infra-service-card" id="svc-grafana">
+              <div class="svc-header">
+                <div class="svc-status-dot online"></div>
+                <h3>Grafana</h3>
+                <span class="svc-port">:3000</span>
+              </div>
+              <div class="svc-stats">
+                <span>CPU: <strong>3%</strong></span>
+                <span>RAM: <strong>156 MB</strong></span>
+                <span>Dashboards: <strong>4</strong></span>
+              </div>
+              <div class="svc-bar"><div class="svc-bar-fill" style="width: 3%"></div></div>
+            </div>
+            <div class="card infra-service-card" id="svc-ntfy">
+              <div class="svc-header">
+                <div class="svc-status-dot online"></div>
+                <h3>NTFY</h3>
+                <span class="svc-port">:8080</span>
+              </div>
+              <div class="svc-stats">
+                <span>CPU: <strong>0.5%</strong></span>
+                <span>RAM: <strong>32 MB</strong></span>
+                <span>Enviados: <strong>127</strong></span>
+              </div>
+              <div class="svc-bar"><div class="svc-bar-fill" style="width: 0.5%"></div></div>
+            </div>
+            <div class="card infra-service-card" id="svc-wazuh">
+              <div class="svc-header">
+                <div class="svc-status-dot warning"></div>
+                <h3>Wazuh SIEM</h3>
+                <span class="svc-port">:443</span>
+              </div>
+              <div class="svc-stats">
+                <span>CPU: <strong>15%</strong></span>
+                <span>RAM: <strong>2.1 GB</strong></span>
+                <span>Events/s: <strong>234</strong></span>
+              </div>
+              <div class="svc-bar"><div class="svc-bar-fill warning" style="width: 15%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ═══════════ PAGE: SETTINGS ═══════════ -->
+        <div id="page-settings" class="page">
+          <div class="page-header">
+            <h1 class="page-title">Configuración del Sistema</h1>
+            <div class="page-actions">
+              <span id="settings-status" class="badge badge-info" style="font-size:0.7rem;"></span>
+              <button class="btn btn-primary btn-sm" id="btn-save-settings" onclick="saveAllSettings()">💾 Guardar Todo</button>
+            </div>
+          </div>
+          <div class="settings-grid">
+            <!-- Hardware Info -->
+            <div class="card settings-section" id="hardware-card">
+              <h3>🖥️ Hardware Detectado</h3>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Dispositivo IA</span><span class="setting-desc" id="hw-device">Detectando...</span></div></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">CPU</span><span class="setting-desc" id="hw-cpu">—</span></div></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">RAM</span><span class="setting-desc" id="hw-ram">—</span></div></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Sistema</span><span class="setting-desc" id="hw-os">—</span></div></div>
+            </div>
+            <!-- AI Settings -->
+            <div class="card settings-section">
+              <h3>🧠 Motor de IA</h3>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Modelo YOLO</span><span class="setting-desc">Modelo de detección</span></div>
+                <select class="setting-select" id="cfg-yolo-model"><option value="yolov8n.pt">Nano (rápido)</option><option value="yolov8s.pt">Small (preciso)</option><option value="yolov8m.pt">Medium (muy preciso)</option></select></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Confianza mínima</span><span class="setting-desc">Umbral (0.1-0.9)</span></div>
+                <input type="number" class="setting-input" id="cfg-yolo-conf" min="0.1" max="0.9" step="0.05" value="0.35" /></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Intervalo detección</span><span class="setting-desc">Cada N frames</span></div>
+                <input type="number" class="setting-input" id="cfg-detection-interval" min="1" max="20" value="5" /></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Tracking (ByteTrack)</span><span class="setting-desc">IDs persistentes</span></div>
+                <label class="toggle-switch"><input type="checkbox" checked id="cfg-tracking" /><span class="toggle-slider"></span></label></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Multi-clase</span><span class="setting-desc">Personas + vehículos + animales</span></div>
+                <label class="toggle-switch"><input type="checkbox" checked id="cfg-multiclass" /><span class="toggle-slider"></span></label></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Área mínima (px²)</span><span class="setting-desc">Filtrar detecciones pequeñas</span></div>
+                <input type="number" class="setting-input" id="cfg-min-area" min="500" max="50000" step="500" value="2000" /></div>
+            </div>
+            <!-- Behavior Analysis -->
+            <div class="card settings-section">
+              <h3>🔍 Análisis de Comportamiento</h3>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Detección de Merodeo</span><span class="setting-desc">Alertar si permanece mucho tiempo</span></div>
+                <label class="toggle-switch"><input type="checkbox" checked id="cfg-loitering" /><span class="toggle-slider"></span></label></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Umbral merodeo (seg)</span><span class="setting-desc">Segundos antes de alertar</span></div>
+                <input type="number" class="setting-input" id="cfg-loiter-secs" min="5" max="300" value="30" /></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Detección de Multitud</span><span class="setting-desc">Alertar si hay demasiadas personas</span></div>
+                <label class="toggle-switch"><input type="checkbox" checked id="cfg-crowd" /><span class="toggle-slider"></span></label></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Umbral multitud</span><span class="setting-desc">Personas para alertar</span></div>
+                <input type="number" class="setting-input" id="cfg-crowd-thresh" min="2" max="50" value="5" /></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Zonas de Intrusión</span><span class="setting-desc">Alertar en zonas restringidas</span></div>
+                <label class="toggle-switch"><input type="checkbox" checked id="cfg-intrusion" /><span class="toggle-slider"></span></label></div>
+            </div>
+            <!-- Alertas -->
+            <div class="card settings-section">
+              <h3>🔔 Alertas</h3>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Cooldown (seg)</span><span class="setting-desc">Espera entre alertas iguales</span></div>
+                <input type="number" class="setting-input" id="cfg-alert-cooldown" min="5" max="600" value="30" /></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Rostro desconocido</span><span class="setting-desc">Alertar rostro no registrado</span></div>
+                <label class="toggle-switch"><input type="checkbox" checked id="cfg-unknown-face" /><span class="toggle-slider"></span></label></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Calidad snapshot</span><span class="setting-desc">JPEG quality (1-100)</span></div>
+                <input type="number" class="setting-input" id="cfg-snap-quality" min="30" max="100" value="85" /></div>
+            </div>
+            <!-- Recording -->
+            <div class="card settings-section">
+              <h3>🎥 Grabaciones</h3>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Grabación activa</span><span class="setting-desc">Grabar continuamente</span></div>
+                <label class="toggle-switch"><input type="checkbox" checked id="cfg-recording" /><span class="toggle-slider"></span></label></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Segmentos (min)</span><span class="setting-desc">Duración por archivo</span></div>
+                <input type="number" class="setting-input" id="cfg-segment-min" min="1" max="60" value="15" /></div>
+              <div class="setting-row"><div class="setting-info"><span class="setting-name">Retención (días)</span><span class="setting-desc">Almacenamiento</span></div>
+                <select class="setting-select" id="cfg-retention"><option value="7">7 días</option><option value="30" selected>30 días</option><option value="90">90 días</option><option value="365">365 días</option></select></div>
+            </div>
+            <!-- Cameras -->
+            <div class="card settings-section" style="grid-column: 1 / -1;">
+              <h3>📷 Cámaras Configuradas</h3>
+              <div id="cameras-config-list" style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;"><div class="setting-row" style="opacity:0.5"><span>Cargando...</span></div></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                <button class="btn btn-sm" style="background:var(--accent-cyan);color:#000;font-weight:600;" onclick="showAddCameraForm()">+ Agregar Manual</button>
+              </div>
+            </div>
+            <!-- Camera Discovery -->
+            <div class="card settings-section" style="grid-column: 1 / -1;">
+              <h3>🔍 Descubrimiento Automático de Cámaras</h3>
+              <p style="color:var(--text-dim);font-size:0.78rem;margin-bottom:12px;">Escanea tu red local para encontrar cámaras IP (ONVIF, RTSP, Hikvision, Dahua, IP Webcam) y webcams USB.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+                <button class="btn btn-sm" style="background:var(--accent-green);color:#000;font-weight:700;" id="btn-quick-scan" onclick="startQuickScan()">⚡ Escaneo Rápido</button>
+                <button class="btn btn-sm" style="background:var(--accent-purple);color:#fff;font-weight:600;" id="btn-full-scan" onclick="startFullScan()">🌐 Escaneo Completo</button>
+                <span id="scan-status" style="font-size:0.75rem;color:var(--text-dim);align-self:center;"></span>
+              </div>
+              <div id="scan-progress-bar" style="display:none;margin-bottom:12px;">
+                <div style="background:var(--bg-tertiary);border-radius:4px;height:6px;overflow:hidden;">
+                  <div id="scan-progress-fill" style="background:var(--accent-cyan);height:100%;width:0%;transition:width 0.3s;"></div>
+                </div>
+                <span id="scan-progress-text" style="font-size:0.7rem;color:var(--text-dim);"></span>
+              </div>
+              <div id="discovered-cameras-list" style="display:flex;flex-direction:column;gap:8px;">
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Camera Fullscreen Modal -->
+    <div class="cam-modal-backdrop" id="cam-modal-backdrop">
+      <div class="cam-modal" id="cam-modal">
+        <div class="cam-modal-header">
+          <div class="cam-modal-title">
+            <span class="cam-modal-dot"></span>
+            <span id="cam-modal-label">CAM-01</span>
+            <span class="cam-modal-rec">● LIVE</span>
+          </div>
+          <div class="cam-modal-controls">
+            <span class="cam-modal-detections" id="cam-modal-detections"></span>
+            <span class="cam-modal-proc" id="cam-modal-proc"></span>
+            <button class="cam-modal-close" id="cam-modal-close" title="Minimizar (Esc)">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="cam-modal-body">
+          <img id="cam-modal-img" src="" alt="Camera Feed" />
+        </div>
+        <div class="cam-modal-footer">
+          <span class="cam-modal-time" id="cam-modal-time"></span>
+          <span class="cam-modal-name" id="cam-modal-name"></span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast notifications container -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
